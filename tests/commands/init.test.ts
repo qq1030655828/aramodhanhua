@@ -42,11 +42,13 @@ describe('init', () => {
 
     const config = JSON.parse(readFileSync(join(projectRoot, 'loc_config.json'), 'utf8')) as {
       plugin_target: string
+      plugin_paths: string[]
       localization_lang: string
       workspace: string
     }
 
     expect(config.plugin_target).toBe('cfcore_ui')
+    expect(config.plugin_paths).toEqual(['ShooterGame/Plugins/cfcore_ui/'])
     expect(config.localization_lang).toBe('zh-Hans')
     expect(config.workspace).toBe('./workspace')
   })

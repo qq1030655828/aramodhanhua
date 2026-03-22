@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 
-import { FileSystemError, NotImplementedError, ValidationError } from '../../core/errors.js'
+import { FileSystemError, ValidationError } from '../../core/errors.js'
 import { writeFileAtomic } from '../../core/file-write.js'
 import { ensureSafeCliPath } from '../../core/path-policy.js'
+import { readLocresEntries } from './locres-reader.js'
 
 type StubEntry = {
   key: string
@@ -19,43 +20,49 @@ export async function exportStrings(target: string, out: string): Promise<string
   ensureSafeCliPath(target)
   ensureSafeCliPath(out)
 
-  if (!target.endsWith('.locmeta.json')) {
-    throw new NotImplementedError('locres binary parsing is not available')
-  }
-
-  const raw = await readFile(target, 'utf8').catch(() => {
+  const raw = await readFile(target).catch(() => {
     throw new ValidationError(`source file does not exist: ${target}`)
   })
 
-  let parsed: StubLocmeta
+  const entries = target.endsWith('.locmeta.json')
+    ? (() => {
+        let parsed: StubLocmeta
 
-  try {
-    parsed = JSON.parse(raw) as StubLocmeta
-  } catch {
-    throw new ValidationError('invalid locmeta json')
-  }
+        try {
+          parsed = JSON.parse(raw.toString('utf8')) as StubLocmeta
+        } catch {
+          throw new ValidationError('invalid locmeta json')
+        }
 
-  if (!parsed.format || !('entries' in parsed)) {
-    throw new ValidationError('locmeta must include format and entries')
-  }
+        if (!parsed.format || !('entries' in parsed)) {
+          throw new ValidationError('locmeta must include format and entries')
+        }
 
-  if (parsed.format !== 'asa-opencode-locmeta@v1') {
-    throw new ValidationError(`unsupported locmeta format: ${parsed.format}`)
-  }
+        if (parsed.format !== 'asa-opencode-locmeta@v1') {
+          throw new ValidationError(`unsupported locmeta format: ${parsed.format}`)
+        }
 
-  if (!Array.isArray(parsed.entries)) {
-    throw new ValidationError('locmeta entries must be an array')
-  }
+        if (!Array.isArray(parsed.entries)) {
+          throw new ValidationError('locmeta entries must be an array')
+        }
 
-  const seen = new Set<string>()
+        const seen = new Set<string>()
 
-  for (const entry of parsed.entries) {
-    if (seen.has(entry.key)) {
-      throw new ValidationError(`duplicate localization key: ${entry.key}`)
-    }
+        for (const entry of parsed.entries) {
+          if (seen.has(entry.key)) {
+            throw new ValidationError(`duplicate localization key: ${entry.key}`)
+          }
 
-    seen.add(entry.key)
-  }
+          seen.add(entry.key)
+        }
+
+        return parsed.entries
+      })()
+    : target.endsWith('.locres')
+      ? readLocresEntries(raw)
+      : (() => {
+          throw new ValidationError(`unsupported input type: ${target}`)
+        })()
 
   try {
     await writeFileAtomic(
@@ -64,7 +71,7 @@ export async function exportStrings(target: string, out: string): Promise<string
         {
           source: basename(target),
           format: 'asa-opencode-strings@v1',
-          entries: parsed.entries
+          entries
         },
         null,
         2

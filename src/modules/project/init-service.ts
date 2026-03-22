@@ -47,6 +47,7 @@ export async function initProject(input: InitProjectInput): Promise<string> {
         {
           project: input.project,
           plugin_target: 'cfcore_ui',
+          plugin_paths: ['ShooterGame/Plugins/cfcore_ui/'],
           localization_lang: 'zh-Hans',
           workspace: './workspace'
         },
