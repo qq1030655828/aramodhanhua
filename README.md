@@ -14,6 +14,7 @@
 - `pack`
 - `unpack`
 - `doctor`
+- `ui`
 
 ## 安装依赖
 
@@ -129,6 +130,26 @@ node dist/cli/index.js doctor
 ```
 
 会输出 JSON，包含 `UnrealPak`、`repak`、`UnrealEditor-Cmd` 的发现状态和路径。
+
+### 启动内置 UI
+
+```bash
+node dist/cli/index.js ui --port 4173
+```
+
+浏览器打开：
+
+```text
+http://127.0.0.1:4173
+```
+
+UI 功能：
+
+- Doctor
+- Export Strings
+- Import Strings
+- Merge Strings
+- Pack / Unpack
 
 ## 工具自动发现顺序
 

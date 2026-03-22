@@ -17,6 +17,7 @@ import type { PakAdapter } from '../adapters/pak/pak-adapter.js'
 import { runPackWorkspace } from '../app/use-cases/pack-workspace.js'
 import { runUnpackPak } from '../app/use-cases/unpack-pak.js'
 import { createPakAdapterFromEnvironment } from '../modules/pak/external-pak-adapter.js'
+import { startUiServer } from '../ui/server.js'
 import type { ParsedArgv } from './parse-argv'
 
 export type CliResult = {
@@ -40,7 +41,7 @@ export async function runCli(
   if (command === '--help' || command === undefined) {
     return {
       exitCode: 0,
-      stdout: ['Usage: opencode-loc <command> [options]', '', 'Commands:', '  init', '  unpack', '  export-strings', '  import-strings', '  merge-strings', '  build-font', '  pack', '  doctor'].join('\n'),
+      stdout: ['Usage: opencode-loc <command> [options]', '', 'Commands:', '  init', '  unpack', '  export-strings', '  import-strings', '  merge-strings', '  build-font', '  pack', '  doctor', '  ui'].join('\n'),
       stderr: ''
     }
   }
@@ -164,6 +165,21 @@ export async function runCli(
         stdout: JSON.stringify(result, null, 2),
         stderr: ''
       }
+    }
+
+    if (command === 'ui') {
+      const portIndex = rest.indexOf('--port')
+      const portRaw = portIndex >= 0 ? rest[portIndex + 1] : undefined
+      const port = portRaw ? Number(portRaw) : 4173
+
+      if (!Number.isInteger(port) || port <= 0 || port > 65535) {
+        throw new ValidationError(`invalid ui port: ${portRaw ?? ''}`.trim())
+      }
+
+      const server = await startUiServer(port)
+      const url = `http://127.0.0.1:${server.port}`
+
+      return ok('ui', `started ${url}`)
     }
 
     throw new ValidationError(`unknown command: ${command}`)
