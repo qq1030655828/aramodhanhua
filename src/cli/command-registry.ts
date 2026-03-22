@@ -11,10 +11,12 @@ import { ValidationError } from '../core/errors.js'
 import type { FontAdapter } from '../modules/font/external-font-adapter.js'
 import type { PakAdapter } from '../adapters/pak/pak-adapter.js'
 import { startUiServer } from '../ui/server.js'
+import type { LocresAdapter } from '../adapters/locres/locres-adapter.js'
 
 export type CommandDependencies = {
   pakAdapter?: PakAdapter
   fontAdapter?: FontAdapter
+  locresAdapter: LocresAdapter
 }
 
 export type RegisteredCommand = {
@@ -49,7 +51,7 @@ export const registeredCommands: RegisteredCommand[] = [
   },
   {
     name: 'export-strings',
-    async run(rest) {
+    async run(rest, dependencies) {
       const target = valueOf(rest, '--target')
       const out = valueOf(rest, '--out')
 
@@ -61,18 +63,18 @@ export const registeredCommands: RegisteredCommand[] = [
         throw new ValidationError('missing required option: --out')
       }
 
-      const output = await runExportStrings({ target, out })
+      const output = await runExportStrings({ target, out }, dependencies.locresAdapter)
       return ok('export-strings', `exported ${output}`)
     }
   },
   {
     name: 'import-strings',
-    async run(rest) {
+    async run(rest, dependencies) {
       const input = valueOf(rest, '--input')
       const target = valueOf(rest, '--target')
       const locresVersion = valueOf(rest, '--locres-version')
 
-      const imported = await runImportStrings({ input, target, locresVersion })
+      const imported = await runImportStrings({ input, target, locresVersion }, dependencies.locresAdapter)
       return ok('import-strings', `imported ${imported}`)
     }
   },

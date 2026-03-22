@@ -1,11 +1,12 @@
 import { ValidationError } from '../../core/errors.js'
 import { importStrings } from '../../modules/localization/import-service.js'
+import type { LocresAdapter } from '../../adapters/locres/locres-adapter.js'
 
 export async function runImportStrings(input: {
   input?: string
   target?: string
   locresVersion?: string
-}) {
+}, locresAdapter?: LocresAdapter) {
   if (!input.input) {
     throw new ValidationError('missing required option: --input')
   }
@@ -20,5 +21,5 @@ export async function runImportStrings(input: {
     throw new ValidationError(`unsupported locres version: ${input.locresVersion}`)
   }
 
-  return importStrings(input.input, input.target, version as 0 | 1 | 2 | 3)
+  return importStrings(input.input, input.target, version as 0 | 1 | 2 | 3, locresAdapter)
 }

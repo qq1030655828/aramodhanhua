@@ -4,7 +4,8 @@ import { basename } from 'node:path'
 import { FileSystemError, ValidationError } from '../../core/errors.js'
 import { writeFileAtomic } from '../../core/file-write.js'
 import { ensureSafeCliPath } from '../../core/path-policy.js'
-import { readLocresEntries } from './locres-reader.js'
+import type { LocresAdapter } from '../../adapters/locres/locres-adapter.js'
+import { DefaultLocresAdapter } from '../../adapters/locres/default-locres-adapter.js'
 
 type StubEntry = {
   key: string
@@ -16,7 +17,11 @@ type StubLocmeta = {
   entries?: StubEntry[]
 }
 
-export async function exportStrings(target: string, out: string): Promise<string> {
+export async function exportStrings(
+  target: string,
+  out: string,
+  locresAdapter: LocresAdapter = new DefaultLocresAdapter()
+): Promise<string> {
   ensureSafeCliPath(target)
   ensureSafeCliPath(out)
 
@@ -59,7 +64,7 @@ export async function exportStrings(target: string, out: string): Promise<string
         return parsed.entries
       })()
     : target.endsWith('.locres')
-      ? readLocresEntries(raw)
+      ? locresAdapter.readEntries(raw)
       : (() => {
           throw new ValidationError(`unsupported input type: ${target}`)
         })()

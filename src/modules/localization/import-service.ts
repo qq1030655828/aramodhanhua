@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises'
 import { ValidationError } from '../../core/errors.js'
 import { writeFileAtomic } from '../../core/file-write.js'
 import { ensureSafeCliPath } from '../../core/path-policy.js'
-import { writeLocresEntries } from './locres-reader.js'
+import type { LocresAdapter } from '../../adapters/locres/locres-adapter.js'
+import { DefaultLocresAdapter } from '../../adapters/locres/default-locres-adapter.js'
 
 type ImportEntry = {
   namespace?: string
@@ -19,7 +20,8 @@ type ImportPayload = {
 export async function importStrings(
   input: string,
   target: string,
-  locresVersion: 0 | 1 | 2 | 3 = 0
+  locresVersion: 0 | 1 | 2 | 3 = 0,
+  locresAdapter: LocresAdapter = new DefaultLocresAdapter()
 ): Promise<string> {
   ensureSafeCliPath(input)
   ensureSafeCliPath(target)
@@ -56,6 +58,6 @@ export async function importStrings(
     }
   })
 
-  await writeFileAtomic(target, writeLocresEntries(entries, locresVersion))
+  await writeFileAtomic(target, locresAdapter.writeEntries(entries, locresVersion))
   return target
 }
