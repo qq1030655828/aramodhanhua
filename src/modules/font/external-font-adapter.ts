@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import { join } from 'node:path'
 
 import { ExternalToolError, ValidationError } from '../../core/errors.js'
+import { discoverUnrealEditorPath } from '../../core/tool-discovery.js'
 
 type FontToolType = 'unreal-editor'
 
@@ -69,10 +70,17 @@ async function runCommand(command: string, args: string[]) {
   })
 }
 
-export function createFontAdapterFromEnvironment(): FontAdapter | undefined {
+export async function createFontAdapterFromEnvironment(): Promise<FontAdapter | undefined> {
   const tool = process.env.OPENCODE_LOC_FONT_TOOL
 
   if (!tool) {
+    const autoEditorPath = await discoverUnrealEditorPath()
+    const projectPath = process.env.OPENCODE_LOC_UNREAL_PROJECT
+
+    if (autoEditorPath && projectPath) {
+      return new UnrealEditorFontAdapter(autoEditorPath, projectPath)
+    }
+
     return undefined
   }
 
@@ -80,7 +88,7 @@ export function createFontAdapterFromEnvironment(): FontAdapter | undefined {
     throw new ValidationError(`unsupported font tool: ${tool}`)
   }
 
-  const executablePath = process.env.OPENCODE_LOC_UNREAL_EDITOR_PATH
+  const executablePath = await discoverUnrealEditorPath()
   const projectPath = process.env.OPENCODE_LOC_UNREAL_PROJECT
 
   if (!executablePath || !projectPath) {

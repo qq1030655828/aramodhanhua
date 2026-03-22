@@ -13,6 +13,8 @@
 - 为 `build-font` 接入 Unreal Editor 外部字体导入接缝
 - 为 `pack` / `unpack` 接入真实 `UnrealPak` 外部工具接缝
 - 为 `pack` / `unpack` 补充 `repak` 外部工具接缝
+- 为 Pak/Font 补充外部工具自动发现能力
+- 新增 `doctor` 诊断命令
 - 建立 fake `PakAdapter` 测试路径
 - 完成单元测试与 E2E 测试
 - 修正构建输出目录与 `bin` 入口一致性

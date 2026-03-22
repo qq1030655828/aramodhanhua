@@ -27,8 +27,10 @@ describe('real font adapter wiring', () => {
 
     writeFileSync(input, 'font')
 
+    process.env.PATH = ''
     process.env.OPENCODE_LOC_FONT_TOOL = 'unreal-editor'
     process.env.OPENCODE_LOC_UNREAL_EDITOR_PATH = join(baseDir, 'MissingUnrealEditor-Cmd.exe')
+    writeFileSync(process.env.OPENCODE_LOC_UNREAL_EDITOR_PATH, 'fake')
     process.env.OPENCODE_LOC_UNREAL_PROJECT = 'C:/Project/ASA.uproject'
 
     const result = await executeCli([

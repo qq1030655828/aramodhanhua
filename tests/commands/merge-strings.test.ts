@@ -54,11 +54,16 @@ describe('merge-strings', () => {
     ])
 
     const merged = JSON.parse(readFileSync(out, 'utf8')) as {
+      merge: { strategy: string; stats: { kept: number; added: number; removed: number } }
       entries: Array<{ namespace: string; key: string; value: string; status: string }>
     }
 
     expect(result.exitCode).toBe(0)
     expect(result.stdout).toBe(`OK merge-strings merged ${out}`)
+    expect(merged.merge).toEqual({
+      strategy: 'conservative-exact-v1',
+      stats: { kept: 1, added: 1, removed: 1 }
+    })
     expect(merged.entries).toEqual([
       { namespace: 'UI', key: 'Play', value: '开始', status: 'kept' },
       { namespace: 'UI', key: 'Settings', value: 'Settings', status: 'added' },

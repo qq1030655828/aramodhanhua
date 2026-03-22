@@ -88,6 +88,13 @@
 - 缺失工具或执行失败时统一映射到 `ExternalToolError`
 - 支持 `repak` 外部工具接缝（`pack/unpack`）
 
+### 工具自动发现与诊断
+
+- 新增 `src/core/tool-discovery.ts`
+- 外部工具发现顺序：环境变量 -> PATH
+- 新增 `doctor` 命令输出工具发现状态
+- 新增对应测试：`tests/core/tool-discovery.test.ts`、`tests/commands/doctor.test.ts`
+
 ### 路径与写入安全
 
 - 对 CLI 输入路径执行基础安全校验
@@ -100,4 +107,4 @@
 
 - `npm test` 通过
 - `npm run build` 通过
-- 当前测试总数：`74`
+- 当前测试总数：`79`

@@ -84,11 +84,21 @@ export async function mergeStrings(base: string, latest: string, out: string): P
       status: 'removed'
     }))
 
+  const stats = {
+    kept: merged.filter((entry) => entry.status === 'kept').length,
+    added: merged.filter((entry) => entry.status === 'added').length,
+    removed: removed.length
+  }
+
   await writeFileAtomic(
     outPath,
     JSON.stringify(
       {
         format: 'asa-opencode-strings@v1',
+        merge: {
+          strategy: 'conservative-exact-v1',
+          stats
+        },
         entries: [...merged, ...removed]
       },
       null,

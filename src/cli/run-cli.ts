@@ -9,6 +9,7 @@ import { err, ok } from '../core/output.js'
 import { runExportStrings } from '../app/use-cases/export-strings.js'
 import { runImportStrings } from '../app/use-cases/import-strings.js'
 import { runMergeStrings } from '../app/use-cases/merge-strings.js'
+import { runDoctor } from '../app/use-cases/doctor.js'
 import { runInitProject } from '../app/use-cases/init-project.js'
 import { runBuildFont } from '../app/use-cases/build-font.js'
 import { createFontAdapterFromEnvironment } from '../modules/font/external-font-adapter.js'
@@ -28,8 +29,8 @@ export async function runCli(
   input: ParsedArgv,
   dependencies: { pakAdapter?: PakAdapter } = {}
 ): Promise<CliResult> {
-  const pakAdapter = dependencies.pakAdapter ?? createPakAdapterFromEnvironment()
-  const fontAdapter = createFontAdapterFromEnvironment()
+  const pakAdapter = dependencies.pakAdapter ?? (await createPakAdapterFromEnvironment())
+  const fontAdapter = await createFontAdapterFromEnvironment()
   const [command, ...rest] = input.argv
 
   if (command === '--version') {
@@ -39,7 +40,7 @@ export async function runCli(
   if (command === '--help' || command === undefined) {
     return {
       exitCode: 0,
-      stdout: ['Usage: opencode-loc <command> [options]', '', 'Commands:', '  init', '  unpack', '  export-strings', '  import-strings', '  merge-strings', '  build-font', '  pack'].join('\n'),
+      stdout: ['Usage: opencode-loc <command> [options]', '', 'Commands:', '  init', '  unpack', '  export-strings', '  import-strings', '  merge-strings', '  build-font', '  pack', '  doctor'].join('\n'),
       stderr: ''
     }
   }
@@ -153,6 +154,16 @@ export async function runCli(
       const packed = await runPackWorkspace({ source, out }, pakAdapter)
 
       return ok('pack', `packed ${packed}`)
+    }
+
+    if (command === 'doctor') {
+      const result = await runDoctor()
+
+      return {
+        exitCode: 0,
+        stdout: JSON.stringify(result, null, 2),
+        stderr: ''
+      }
     }
 
     throw new ValidationError(`unknown command: ${command}`)

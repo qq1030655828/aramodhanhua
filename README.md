@@ -13,6 +13,7 @@
 - `build-font`
 - `pack`
 - `unpack`
+- `doctor`
 
 ## 安装依赖
 
@@ -70,6 +71,13 @@ node dist/cli/index.js merge-strings --base ./old-translations.json --latest ./n
 - 最新模板里新增的 key：采用最新模板值（`status=added`）
 - 旧翻译里已删除的 key：保留并标记为 `status=removed`
 
+输出中还包含 `merge` 元信息：
+
+- `strategy`
+- `stats.kept`
+- `stats.added`
+- `stats.removed`
+
 ### 生成字体 manifest
 
 ```bash
@@ -113,6 +121,26 @@ set OPENCODE_LOC_REPAK_PATH=C:\Path\To\repak.exe
 node dist/cli/index.js unpack --source ./ShooterGame-Windows_2.pak --dest ./workspace
 node dist/cli/index.js pack --source ./workspace --out ./ShooterGame-Windows_zh_Mod.pak
 ```
+
+### 诊断环境
+
+```bash
+node dist/cli/index.js doctor
+```
+
+会输出 JSON，包含 `UnrealPak`、`repak`、`UnrealEditor-Cmd` 的发现状态和路径。
+
+## 工具自动发现顺序
+
+对 `Pak` 与字体外部工具，CLI 会按以下顺序自动发现：
+
+1. 显式环境变量路径（如 `OPENCODE_LOC_UNREALPAK_PATH`）
+2. `PATH` 中的常见可执行名（如 `UnrealPak.exe`、`repak.exe`、`UnrealEditor-Cmd.exe`）
+
+如果自动发现失败：
+
+- `pack` / `unpack` 返回 `NOT_IMPLEMENTED`
+- `build-font` 回退到 placeholder manifest
 
 ## CLI 输出规则
 

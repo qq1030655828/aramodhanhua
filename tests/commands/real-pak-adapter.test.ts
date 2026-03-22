@@ -21,6 +21,7 @@ describe('real pak adapter wiring', () => {
   })
 
   test('surfaces external tool failure from unrealpak unpack', async () => {
+    process.env.PATH = ''
     baseDir = await makeTempDir('real-unrealpak-unpack-fail')
     const sourcePak = join(baseDir, 'ShooterGame-Windows_2.pak')
     const dest = join(baseDir, 'workspace')
@@ -29,8 +30,9 @@ describe('real pak adapter wiring', () => {
 
     process.env.OPENCODE_LOC_PAK_TOOL = 'unrealpak'
     process.env.OPENCODE_LOC_UNREALPAK_PATH = join(baseDir, 'MissingUnrealPak.exe')
+    writeFileSync(process.env.OPENCODE_LOC_UNREALPAK_PATH, 'fake')
 
-    const adapter = createPakAdapterFromEnvironment()
+    const adapter = await createPakAdapterFromEnvironment()
     const result = await executeCliWithPakAdapter(['unpack', '--source', sourcePak, '--dest', dest], adapter!)
 
     expect(result.exitCode).toBe(3)
@@ -39,6 +41,7 @@ describe('real pak adapter wiring', () => {
   })
 
   test('surfaces external tool failure from unrealpak pack', async () => {
+    process.env.PATH = ''
     baseDir = await makeTempDir('real-unrealpak-pack-fail')
     const workspace = join(baseDir, 'workspace')
     const outPak = join(baseDir, 'ShooterGame-Windows_zh_Mod.pak')
@@ -47,8 +50,9 @@ describe('real pak adapter wiring', () => {
 
     process.env.OPENCODE_LOC_PAK_TOOL = 'unrealpak'
     process.env.OPENCODE_LOC_UNREALPAK_PATH = join(baseDir, 'MissingUnrealPak.exe')
+    writeFileSync(process.env.OPENCODE_LOC_UNREALPAK_PATH, 'fake')
 
-    const adapter = createPakAdapterFromEnvironment()
+    const adapter = await createPakAdapterFromEnvironment()
     const result = await executeCliWithPakAdapter(['pack', '--source', workspace, '--out', outPak], adapter!)
 
     expect(result.exitCode).toBe(3)
@@ -57,6 +61,7 @@ describe('real pak adapter wiring', () => {
   })
 
   test('surfaces external tool failure from repak unpack', async () => {
+    process.env.PATH = ''
     baseDir = await makeTempDir('real-repak-unpack-fail')
     const sourcePak = join(baseDir, 'ShooterGame-Windows_2.pak')
     const dest = join(baseDir, 'workspace')
@@ -65,8 +70,9 @@ describe('real pak adapter wiring', () => {
 
     process.env.OPENCODE_LOC_PAK_TOOL = 'repak'
     process.env.OPENCODE_LOC_REPAK_PATH = join(baseDir, 'MissingRepak.exe')
+    writeFileSync(process.env.OPENCODE_LOC_REPAK_PATH, 'fake')
 
-    const adapter = createPakAdapterFromEnvironment()
+    const adapter = await createPakAdapterFromEnvironment()
     const result = await executeCliWithPakAdapter(['unpack', '--source', sourcePak, '--dest', dest], adapter!)
 
     expect(result.exitCode).toBe(3)
@@ -75,6 +81,7 @@ describe('real pak adapter wiring', () => {
   })
 
   test('surfaces external tool failure from repak pack', async () => {
+    process.env.PATH = ''
     baseDir = await makeTempDir('real-repak-pack-fail')
     const workspace = join(baseDir, 'workspace')
     const outPak = join(baseDir, 'ShooterGame-Windows_zh_Mod.pak')
@@ -83,8 +90,9 @@ describe('real pak adapter wiring', () => {
 
     process.env.OPENCODE_LOC_PAK_TOOL = 'repak'
     process.env.OPENCODE_LOC_REPAK_PATH = join(baseDir, 'MissingRepak.exe')
+    writeFileSync(process.env.OPENCODE_LOC_REPAK_PATH, 'fake')
 
-    const adapter = createPakAdapterFromEnvironment()
+    const adapter = await createPakAdapterFromEnvironment()
     const result = await executeCliWithPakAdapter(['pack', '--source', workspace, '--out', outPak], adapter!)
 
     expect(result.exitCode).toBe(3)

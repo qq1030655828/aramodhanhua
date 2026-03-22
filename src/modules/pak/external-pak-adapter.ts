@@ -4,6 +4,7 @@ import { join, relative, resolve } from 'node:path'
 import { spawn } from 'node:child_process'
 
 import { ExternalToolError, ValidationError } from '../../core/errors.js'
+import { discoverRePakPath, discoverUnrealPakPath } from '../../core/tool-discovery.js'
 import type { PakAdapter } from '../../adapters/pak/pak-adapter.js'
 
 type PakToolType = 'unrealpak' | 'repak'
@@ -106,15 +107,27 @@ async function runCommand(command: string, args: string[]) {
   })
 }
 
-export function createPakAdapterFromEnvironment(): PakAdapter | undefined {
+export async function createPakAdapterFromEnvironment(): Promise<PakAdapter | undefined> {
   const tool = process.env.OPENCODE_LOC_PAK_TOOL
 
   if (!tool) {
+    const autoUnrealPak = await discoverUnrealPakPath()
+
+    if (autoUnrealPak) {
+      return new UnrealPakAdapter(autoUnrealPak)
+    }
+
+    const autoRePak = await discoverRePakPath()
+
+    if (autoRePak) {
+      return new RePakAdapter(autoRePak)
+    }
+
     return undefined
   }
 
   if (tool === 'unrealpak') {
-    const executablePath = process.env.OPENCODE_LOC_UNREALPAK_PATH
+    const executablePath = await discoverUnrealPakPath()
 
     if (!executablePath) {
       return undefined
@@ -124,7 +137,7 @@ export function createPakAdapterFromEnvironment(): PakAdapter | undefined {
   }
 
   if (tool === 'repak') {
-    const executablePath = process.env.OPENCODE_LOC_REPAK_PATH
+    const executablePath = await discoverRePakPath()
 
     if (!executablePath) {
       return undefined
