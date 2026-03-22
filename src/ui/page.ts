@@ -4,7 +4,7 @@ export function renderUiPage(port: number) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ASA Localization Tool UI</title>
+    <title>ASA 本地化工具界面</title>
     <style>
       :root { color-scheme: light dark; }
       body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; padding: 24px; }
@@ -21,18 +21,18 @@ export function renderUiPage(port: number) {
     </style>
   </head>
   <body>
-    <h1>ASA Localization Tool UI</h1>
+    <h1>ASA 本地化工具界面</h1>
     <p>本地地址: <code>http://127.0.0.1:${port}</code></p>
 
     <div class="grid">
       <section class="card">
-        <h2>Doctor</h2>
-        <button id="doctorBtn">运行诊断</button>
+        <h2>环境诊断</h2>
+        <button id="doctorBtn">执行诊断</button>
         <textarea id="doctorOut" readonly></textarea>
       </section>
 
       <section class="card">
-        <h2>Export Strings</h2>
+        <h2>导出字符串</h2>
         <div class="row"><label>target</label><input id="exportTarget" placeholder="D:/.../ShooterGame.locres" /></div>
         <div class="row"><label>out</label><input id="exportOut" placeholder="D:/.../translations.json" /></div>
         <button id="exportBtn">执行 export-strings</button>
@@ -40,7 +40,7 @@ export function renderUiPage(port: number) {
       </section>
 
       <section class="card">
-        <h2>Import Strings</h2>
+        <h2>导入字符串</h2>
         <div class="row"><label>input</label><input id="importInput" placeholder="D:/.../translations.json" /></div>
         <div class="row"><label>target</label><input id="importTarget" placeholder="D:/.../ShooterGame.locres" /></div>
         <div class="row"><label>locres version</label><select id="importVersion"><option>0</option><option>1</option><option>2</option><option selected>3</option></select></div>
@@ -49,7 +49,7 @@ export function renderUiPage(port: number) {
       </section>
 
       <section class="card">
-        <h2>Merge Strings</h2>
+        <h2>增量合并字符串</h2>
         <div class="row"><label>base</label><input id="mergeBase" placeholder="D:/.../old.json" /></div>
         <div class="row"><label>latest</label><input id="mergeLatest" placeholder="D:/.../new.json" /></div>
         <div class="row"><label>out</label><input id="mergeOut" placeholder="D:/.../merged.json" /></div>
@@ -58,7 +58,7 @@ export function renderUiPage(port: number) {
       </section>
 
       <section class="card">
-        <h2>Pack / Unpack</h2>
+        <h2>打包 / 解包</h2>
         <div class="row"><label>unpack source</label><input id="unpackSource" placeholder="D:/.../ShooterGame-Windows_2.pak" /></div>
         <div class="row"><label>unpack dest</label><input id="unpackDest" placeholder="D:/.../workspace" /></div>
         <button id="unpackBtn">执行 unpack</button>

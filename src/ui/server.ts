@@ -113,8 +113,21 @@ export async function startUiServer(port = 4173): Promise<{ port: number }> {
     }
   })
 
-  await new Promise<void>((resolvePromise) => {
-    server.listen(port, '127.0.0.1', () => resolvePromise())
+  await new Promise<void>((resolvePromise, reject) => {
+    const onError = (error: NodeJS.ErrnoException) => {
+      if (error.code === 'EADDRINUSE') {
+        reject(new ValidationError(`ui port is already in use: ${port}`))
+        return
+      }
+
+      reject(new ValidationError(error.message))
+    }
+
+    server.once('error', onError)
+    server.listen(port, '127.0.0.1', () => {
+      server.off('error', onError)
+      resolvePromise()
+    })
   })
 
   return { port }

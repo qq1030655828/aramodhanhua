@@ -13,4 +13,6 @@ if (result.stderr) {
   process.stderr.write(`${result.stderr}\n`)
 }
 
-process.exit(result.exitCode)
+if (!result.keepAlive) {
+  process.exit(result.exitCode)
+}

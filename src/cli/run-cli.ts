@@ -24,6 +24,7 @@ export type CliResult = {
   exitCode: number
   stdout: string
   stderr: string
+  keepAlive?: boolean
 }
 
 export async function runCli(
@@ -179,7 +180,10 @@ export async function runCli(
       const server = await startUiServer(port)
       const url = `http://127.0.0.1:${server.port}`
 
-      return ok('ui', `started ${url}`)
+      return {
+        ...ok('ui', `started ${url}`),
+        keepAlive: true
+      }
     }
 
     throw new ValidationError(`unknown command: ${command}`)
